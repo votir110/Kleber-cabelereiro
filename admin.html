@@ -1,0 +1,112 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--preto:#08080a;--grafite:#17181b;--cinza:#a2a3a8;--ouro:#c2a260}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--preto);color:#f2f0eb;font:16px/1.6 Manrope,sans-serif}
+h1,h2,h3,.marca{font-family:'Cormorant Garamond',serif;line-height:1.1}
+h1{font-size:clamp(3rem,11vw,7rem)} h2{font-size:2.6rem;margin-bottom:24px}
+a{color:inherit} .w{width:min(1100px,90%);margin:auto}
+header{position:sticky;top:0;background:#08080af2;z-index:5;border-bottom:1px solid #2a2b2f}
+header .w{display:flex;justify-content:space-between;align-items:center;min-height:66px;flex-wrap:wrap}
+.marca{font-size:1.6rem;text-decoration:none}
+nav{display:flex;gap:24px} nav a{text-decoration:none} #menu{display:none}
+.btn{display:inline-block;background:var(--ouro);color:#111;border:1px solid var(--ouro);padding:12px 22px;font:600 1rem Manrope,sans-serif;text-decoration:none;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.12)} .btn:active{transform:scale(.97)} .alt{background:none;color:#f2f0eb}
+.hero{min-height:82vh;display:flex;align-items:flex-end;padding:64px 0;background:linear-gradient(#0000,var(--preto)),url(img/destaque.jpg) center/cover,var(--grafite)}
+.hero p{margin:16px 0 24px;max-width:480px}
+section{padding:72px 0} .escuro{background:var(--grafite)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
+.card img,.card .vazio{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--grafite);display:grid;place-items:center;color:var(--cinza)}
+.card h3{font-size:1.7rem;margin-top:12px} .card p,small{color:var(--cinza)} .preco{color:var(--ouro);font-weight:600}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}
+.cal button,.horas button{background:var(--grafite);color:#fff;border:1px solid #393a40;padding:10px 0;cursor:pointer}
+button:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+.cal .sel,.horas .sel{background:var(--ouro);color:#111}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin:12px 0}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:8px}
+form{display:grid;gap:10px;align-content:start}
+input,select{width:100%;padding:12px;background:var(--preto);color:#fff;border:1px solid #44454b;font:inherit;color-scheme:dark}
+.msg{color:var(--ouro);font-weight:600;min-height:1.6em}
+:focus-visible{outline:2px solid #fff}
+footer{padding:40px 0 90px;border-top:1px solid #2a2b2f}
+.zap{position:fixed;right:14px;bottom:14px;z-index:6}
+@media(max-width:700px){#menu{display:block;padding:6px 14px}nav{display:none;width:100%;flex-direction:column;padding:12px 0}nav.aberto{display:flex}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+</style>
+<title>Administração</title><meta name="robots" content="noindex"></head><body><main class="w"><section>
+<h2>Administração</h2><p class="msg" id="msg" role="status"></p>
+<form id="login"><input id="email" type="email" placeholder="E-mail" required><input id="senha" type="password" placeholder="Senha" required><button class="btn">Entrar</button></form>
+<div id="painel" hidden>
+<button class="btn alt" id="sair">Sair</button> <a href="index.html">Ver site</a>
+<h3>Agenda</h3><div class="linha"><input id="data" type="date"><select id="visao"><option value="dia">Dia</option><option value="semana">Semana</option><option value="mes">Mês</option></select></div><div id="lista"></div>
+<div class="duas">
+<form id="periodo"><h3>Bloquear ou abrir horário</h3><select id="tipo"><option value="bloqueio">Bloquear</option><option value="extra">Horário excepcional</option></select>
+<input id="pdia" type="date" required aria-label="Dia"><input id="de" type="time" required aria-label="Início"><input id="ate" type="time" required aria-label="Fim"><button class="btn">Salvar</button><div id="extras"></div></form>
+<form id="config"><h3>Informações</h3><label>Nome<input name="nome" required></label><label>Frase<input name="frase" required></label><label>Endereço<input name="endereco"></label>
+<label>Duração (min)<input name="duracao" type="number" min="10" max="180" required></label><label>Agenda aberta (dias)<input name="max_dias" type="number" min="1" max="365" required></label><button class="btn">Salvar informações</button></form>
+</div></div></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+// Só a URL e a chave "anon/publishable" (são públicas). NUNCA coloque a service_role aqui.
+const CONFIG = { url: "", key: "", nome: "Kleber Barbearia", whatsapp: "5533999313243" };
+const db = CONFIG.url && window.supabase ? supabase.createClient(CONFIG.url, CONFIG.key) : null;
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+</script><script>
+// A proteção real está nas políticas RLS do banco; esta tela só exibe o que o admin pode acessar.
+const aviso = t => $("#msg").textContent = t;
+const feito = (error, ok) => { aviso(error ? (error.code === "23P01" ? "Há conflito com outro horário ocupado." : "Erro: " + error.message) : ok); return !error; };
+const iso = d => d.toLocaleDateString("en-CA");
+
+async function entrar() {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return;
+  const { data: admin } = await db.rpc("is_admin");
+  if (!admin) { await db.auth.signOut(); return aviso("Esta conta não é administradora."); }
+  $("#login").hidden = true; $("#painel").hidden = false;
+  const { data: c } = await db.from("settings").select("*").single();
+  for (const campo of $("#config").querySelectorAll("input")) campo.value = c[campo.name];
+  agenda(); listarExtras();
+}
+
+async function agenda() {
+  const ini = new Date($("#data").value + "T12:00"), v = $("#visao").value;
+  if (v === "semana") ini.setDate(ini.getDate() - ini.getDay());
+  if (v === "mes") ini.setDate(1);
+  const fim = new Date(ini);
+  v === "mes" ? fim.setMonth(fim.getMonth()+1) : fim.setDate(fim.getDate() + (v === "semana" ? 7 : 1));
+  const { data, error } = await db.from("agendamentos").select("*").gte("inicio", iso(ini)).lt("inicio", iso(fim)).order("inicio");
+  if (error) return feito(error);
+  $("#lista").innerHTML = data.map(a => `<p class="linha"><span>${a.inicio.slice(0,10).split("-").reverse().join("/")} <b>${a.inicio.slice(11,16)}–${a.fim.slice(11,16)}</b><br>${esc(a.nome)} ${a.telefone ? `<a href="https://wa.me/55${esc(a.telefone)}" target="_blank" rel="noopener">${esc(a.telefone)}</a>` : ""}</span>
+    ${a.status === "ativo" ? `<button class="btn alt" data-id="${a.id}">Cancelar</button>` : "<small>Cancelado</small>"}</p>`).join("") || "<p>Nenhum horário ocupado no período.</p>";
+}
+
+async function listarExtras() {
+  const { data } = await db.from("extras").select("*").gte("dia", iso(new Date())).order("dia");
+  $("#extras").innerHTML = (data || []).map(x => `<p class="linha">${x.dia.split("-").reverse().join("/")} ${x.abre.slice(0,5)}–${x.fecha.slice(0,5)}<button type="button" class="btn alt" data-x="${x.id}">Remover</button></p>`).join("");
+}
+
+$("#data").value = iso(new Date());
+$("#data").onchange = $("#visao").onchange = agenda;
+$("#login").onsubmit = async e => { e.preventDefault(); const { error } = await db.auth.signInWithPassword({ email: $("#email").value, password: $("#senha").value }); if (error) return aviso("E-mail ou senha incorretos."); aviso(""); entrar(); };
+$("#sair").onclick = async () => { await db.auth.signOut(); location.reload(); };
+$("#lista").onclick = async e => {
+  const b = e.target.closest("[data-id]"); if (!b) return;
+  if (b.textContent !== "Confirmar cancelamento") return b.textContent = "Confirmar cancelamento";
+  const { error } = await db.from("agendamentos").update({ status: "cancelado" }).eq("id", b.dataset.id);
+  if (feito(error, "Cancelado. Avise o cliente pelo WhatsApp.")) agenda();
+};
+$("#periodo").onsubmit = async e => {
+  e.preventDefault();
+  const d = $("#pdia").value, a = $("#de").value, b = $("#ate").value;
+  if (b <= a) return aviso("O fim deve ser depois do início.");
+  const { error } = $("#tipo").value === "extra"
+    ? await db.from("extras").insert({ dia: d, abre: a, fecha: b })
+    : await db.from("agendamentos").insert({ inicio: `${d}T${a}`, fim: `${d}T${b}`, nome: "Bloqueio" });
+  if (feito(error, "Salvo.")) { agenda(); listarExtras(); }
+};
+$("#extras").onclick = async e => { const id = e.target.dataset.x; if (!id) return; const { error } = await db.from("extras").delete().eq("id", id); if (feito(error, "Horário extra removido. Reservas já feitas continuam na agenda.")) listarExtras(); };
+$("#config").onsubmit = async e => { e.preventDefault(); const { error } = await db.from("settings").update(Object.fromEntries(new FormData(e.target))).eq("id", 1); feito(error, "Informações salvas."); };
+db ? entrar() : (aviso("Configure o Supabase em config.js."), $("#login").hidden = true);
+</script></body></html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--preto:#08080a;--grafite:#17181b;--cinza:#a2a3a8;--ouro:#c2a260}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--preto);color:#f2f0eb;font:16px/1.6 Manrope,sans-serif}
+h1,h2,h3,.marca{font-family:'Cormorant Garamond',serif;line-height:1.1}
+h1{font-size:clamp(3rem,11vw,7rem)} h2{font-size:2.6rem;margin-bottom:24px}
+a{color:inherit} .w{width:min(1100px,90%);margin:auto}
+header{position:sticky;top:0;background:#08080af2;z-index:5;border-bottom:1px solid #2a2b2f}
+header .w{display:flex;justify-content:space-between;align-items:center;min-height:66px;flex-wrap:wrap}
+.marca{font-size:1.6rem;text-decoration:none}
+nav{display:flex;gap:24px} nav a{text-decoration:none} #menu{display:none}
+.btn{display:inline-block;background:var(--ouro);color:#111;border:1px solid var(--ouro);padding:12px 22px;font:600 1rem Manrope,sans-serif;text-decoration:none;cursor:pointer;transition:.2s}
+.btn:hover{filter:brightness(1.12)} .btn:active{transform:scale(.97)} .alt{background:none;color:#f2f0eb}
+.hero{min-height:82vh;display:flex;align-items:flex-end;padding:64px 0;background:linear-gradient(#0000,var(--preto)),url(img/destaque.jpg) center/cover,var(--grafite)}
+.hero p{margin:16px 0 24px;max-width:480px}
+section{padding:72px 0} .escuro{background:var(--grafite)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:24px}
+.card img,.card .vazio{width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--grafite);display:grid;place-items:center;color:var(--cinza)}
+.card h3{font-size:1.7rem;margin-top:12px} .card p,small{color:var(--cinza)} .preco{color:var(--ouro);font-weight:600}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:12px;text-align:center}
+.cal button,.horas button{background:var(--grafite);color:#fff;border:1px solid #393a40;padding:10px 0;cursor:pointer}
+button:disabled{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+.cal .sel,.horas .sel{background:var(--ouro);color:#111}
+.horas{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin:12px 0}
+.linha{display:flex;justify-content:space-between;align-items:center;gap:8px}
+form{display:grid;gap:10px;align-content:start}
+input,select{width:100%;padding:12px;background:var(--preto);color:#fff;border:1px solid #44454b;font:inherit;color-scheme:dark}
+.msg{color:var(--ouro);font-weight:600;min-height:1.6em}
+:focus-visible{outline:2px solid #fff}
+footer{padding:40px 0 90px;border-top:1px solid #2a2b2f}
+.zap{position:fixed;right:14px;bottom:14px;z-index:6}
+@media(max-width:700px){#menu{display:block;padding:6px 14px}nav{display:none;width:100%;flex-direction:column;padding:12px 0}nav.aberto{display:flex}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;transition:none!important}}
+</style>
+<title>Kleber Barbearia | Cortes masculinos com hora marcada</title>
+<meta name="description" content="Cortes masculinos por R$25 com agendamento online. Terça a sábado."></head><body>
+<header><div class="w"><a class="marca" href="#" data-nome></a><button id="menu" class="btn alt" aria-expanded="false">Menu</button>
+<nav><a href="#cortes">Cortes</a><a href="#agenda">Agendar</a><a href="#info">Horários</a></nav></div></header>
+<main>
+<div class="hero"><div class="w"><h1 data-nome></h1><p id="frase">Corte preciso, atendimento com hora marcada.</p>
+<a class="btn" href="#agenda">Agendar horário</a> <a class="btn alt" data-zap>Chamar no WhatsApp</a></div></div>
+<section id="cortes"><div class="w"><h2>Cortes masculinos</h2><div class="grid" id="galeria"></div></div></section>
+<section class="escuro"><div class="w"><h2>Como funciona</h2><div class="duas">
+<p><b>Hora marcada.</b><br>Você escolhe o dia e o horário livre.</p><p><b>Preço único.</b><br>Qualquer corte da lista custa R$25.</p><p><b>Contato direto.</b><br>Dúvidas e mudanças pelo WhatsApp.</p></div></div></section>
+<section id="agenda"><div class="w"><h2>Agende seu horário</h2><div class="duas">
+<div><div class="linha"><button class="btn alt" id="ant" aria-label="Mês anterior">‹</button><b id="mes"></b><button class="btn alt" id="prox" aria-label="Próximo mês">›</button></div><div class="cal" id="cal"></div></div>
+<form id="form"><b id="dia">Escolha uma data no calendário</b><div class="horas" id="horas"></div>
+<input id="nome" placeholder="Seu nome" aria-label="Seu nome" required minlength="2" maxlength="60" autocomplete="name">
+<input id="fone" type="tel" placeholder="WhatsApp com DDD" aria-label="WhatsApp com DDD" required autocomplete="tel">
+<small>Seu nome e telefone são usados somente para o agendamento.</small>
+<button class="btn" id="ok">Confirmar agendamento</button><p class="msg" id="msg" role="status"></p></form></div></div></section>
+<section id="info" class="escuro"><div class="w"><h2>Funcionamento</h2><p>Terça a sexta: 14h30 às 19h<br>Sábado: 8h às 20h<br>Domingo e segunda: fechado</p><p id="endereco"></p></div></section>
+</main>
+<footer><div class="w"><p class="marca" data-nome></p><p><a data-zap>WhatsApp (33) 99931-3243</a></p><p><a href="admin.html">Área administrativa</a></p></div></footer>
+<a class="btn zap" data-zap>WhatsApp</a>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script>
+// Só a URL e a chave "anon/publishable" (são públicas). NUNCA coloque a service_role aqui.
+const CONFIG = { url: "", key: "", nome: "Kleber Barbearia", whatsapp: "5533999313243" };
+const db = CONFIG.url && window.supabase ? supabase.createClient(CONFIG.url, CONFIG.key) : null;
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+</script><script>
+// Identidade e contato
+const nomear = n => { document.querySelectorAll("[data-nome]").forEach(e => e.textContent = n); document.title = n + " | Agende seu corte"; };
+nomear(CONFIG.nome);
+document.querySelectorAll("[data-zap]").forEach(a => { a.href = "https://wa.me/" + CONFIG.whatsapp; a.target = "_blank"; a.rel = "noopener"; });
+$("#menu").onclick = () => $("#menu").setAttribute("aria-expanded", $("nav").classList.toggle("aberto"));
+$("nav").onclick = () => $("nav").classList.remove("aberto");
+
+// Catálogo: coloque as fotos em img/ com estes nomes
+$("#galeria").innerHTML = [["degrade","Degradê","Transição suave das laterais ao topo."],["social","Social","Clássico, alinhado e discreto."],
+ ["americano","Americano","Laterais curtas com volume em cima."],["militar","Militar","Bem curto e uniforme."],
+ ["disfarcado","Disfarçado","Acabamento gradual e sutil."],["tesoura","Na tesoura","Textura e movimento, sem máquina."],
+ ["moicano","Moicano disfarçado","Destaque no centro, laterais baixas."],["buzz","Buzz cut","Máquina em um só comprimento."]]
+ .map(([f,n,d]) => `<article class="card"><img src="img/${f}.jpg" alt="Corte ${n}" loading="lazy" onerror="this.outerHTML='<div class=vazio>Foto em breve</div>'"><h3>${n}</h3><p>${d}</p><span class="preco">R$25</span></article>`).join("");
+
+// Agenda
+const hoje = new Date().toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
+let mes = new Date(hoje.slice(0,7) + "-01T12:00"), dia, hora, extras = [], maxDias = 60;
+const iso = d => d.toLocaleDateString("en-CA");
+const br = s => s.split("-").reverse().join("/");
+const aviso = t => $("#msg").textContent = t;
+
+function calendario() {
+  const a = mes.getFullYear(), m = mes.getMonth(), limite = new Date(hoje + "T12:00");
+  limite.setDate(limite.getDate() + maxDias);
+  $("#mes").textContent = mes.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  let html = [..."DSTQQSS"].map(x => `<b>${x}</b>`).join("") + "<span></span>".repeat(new Date(a,m,1).getDay());
+  for (let n = 1; n <= new Date(a,m+1,0).getDate(); n++) {
+    const d = new Date(a,m,n,12), s = iso(d);
+    const aberto = s >= hoje && s <= iso(limite) && (![0,1].includes(d.getDay()) || extras.includes(s));
+    html += `<button type="button" data-d="${s}" class="${s===dia?"sel":""}" ${aberto?"":"disabled"}>${n}</button>`;
+  }
+  $("#cal").innerHTML = html;
+}
+
+async function horarios() {
+  if (!dia) return;
+  const pedido = dia, { data, error } = await db.rpc("horarios", { d: pedido });
+  if (pedido !== dia) return;
+  if (error) return aviso("Não foi possível carregar os horários. Tente novamente.");
+  if (!data.some(h => h.hora === hora && h.livre)) hora = null;
+  $("#dia").textContent = `Horários em ${br(dia)}` + (data.length ? "" : ": nenhum disponível");
+  $("#horas").innerHTML = data.map(h => `<button type="button" data-h="${h.hora}" class="${h.hora===hora?"sel":""}" ${h.livre?"":"disabled title=Ocupado"}>${h.hora.slice(0,5)}</button>`).join("");
+}
+
+$("#cal").onclick = e => { const d = e.target.dataset.d; if (!d) return; dia = d; hora = null; aviso(""); calendario(); horarios(); };
+$("#horas").onclick = e => { const h = e.target.dataset.h; if (!h) return; hora = h; horarios(); };
+$("#ant").onclick = () => { mes.setMonth(mes.getMonth()-1); calendario(); };
+$("#prox").onclick = () => { mes.setMonth(mes.getMonth()+1); calendario(); };
+
+$("#form").onsubmit = async e => {
+  e.preventDefault();
+  if (!dia || !hora) return aviso("Escolha a data e o horário.");
+  $("#ok").disabled = true;
+  const { error } = await db.rpc("reservar", { d: dia, h: hora, p_nome: $("#nome").value, p_fone: $("#fone").value });
+  $("#ok").disabled = false;
+  aviso(error ? (error.code === "P0001" ? error.message : "Falha de conexão. Confirme pelo WhatsApp antes de tentar de novo.")
+              : `Agendamento registrado: ${br(dia)} às ${hora.slice(0,5)}.`);
+  if (!error) { hora = null; $("#form").reset(); }
+  horarios();
+};
+
+(async () => {
+  if (!db) { $("#ok").disabled = true; $("#ant").disabled = $("#prox").disabled = true; return aviso("Agendamento online ainda não ativado. Chame no WhatsApp."); }
+  const [c, x] = await Promise.all([db.from("settings").select("*").single(), db.from("extras").select("dia")]);
+  if (c.data) { nomear(c.data.nome); $("#frase").textContent = c.data.frase; $("#endereco").textContent = c.data.endereco; maxDias = c.data.max_dias; }
+  extras = (x.data || []).map(r => r.dia);
+  calendario();
+  setInterval(horarios, 20000); // atualiza a disponibilidade
+})();
+</script></body></html>
